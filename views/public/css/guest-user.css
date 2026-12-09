@@ -109,11 +109,6 @@ h2.guest-user-widget-label {
     line-height: 1.5;
 }
 
-#guest-user-register-info {
-    float: left;
-    margin: 0 .5rem;
-    line-height: 1.5;
-}
 
 .guest-user-widgets {
     display: grid;

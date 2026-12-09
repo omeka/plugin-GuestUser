@@ -18,19 +18,6 @@
 
 <div class="field">
     <div class="two columns alpha">
-        <label><?php echo __("Short Registration Features"); ?></label>    
-    </div>
-    <div class="inputs five columns omega" >
-        <p class='explanation'><?php echo __("Add a shorter version to use as a dropdown from the user bar. If empty, no dropdown will appear."); ?>
-        </p>        
-        <div class="input-block">
-            <textarea name="guest_user_short_capabilities" ><?php echo get_option('guest_user_short_capabilities'); ?></textarea>
-        </div>
-    </div>
-</div>
-
-<div class="field">
-    <div class="two columns alpha">
         <label><?php echo __("Dashboard Label"); ?></label>    
     </div>    
     <div class="inputs five columns omega">
@@ -80,7 +67,7 @@
                 } else {
                     $options = array();
                 }
-                echo $view->formCheckbox('guest_user_open', null, $options);                
+                echo $view->formCheckbox('guest_user_open', null, $options);
             ?>
         </div>
     </div>
@@ -100,7 +87,7 @@
                     $options = array('checked'=>'checked');
                 } else {
                     $options = array();
-                }            
+                }
                 echo $view->formCheckbox('guest_user_instant_access', null, $options);
             ?>
         </div>
