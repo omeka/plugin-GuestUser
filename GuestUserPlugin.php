@@ -180,8 +180,8 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
                     'label' => get_option('guest_user_dashboard_label'),
             );
             $filteredLinks = apply_filters('guest_user_links' , array('guest-user-me'=>$meLink) );
-            $navLinks[0]['pages'] = $filteredLinks;
 
+            array_splice($navLinks, 1, 0, $filteredLinks);
             return $navLinks;
         }
         $loginLabel = get_option('guest_user_login_text') ? get_option('guest_user_login_text') : __('Login');

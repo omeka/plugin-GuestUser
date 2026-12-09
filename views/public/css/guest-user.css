@@ -73,33 +73,6 @@
     color: #914E33;
 }
 
-#admin-bar li {
-    position: relative;
-}
-
-a#menu-admin-bar-welcome + ul {
-    position: absolute;
-    background: #404040;
-    z-index: 10000;
-    padding-left: 3px;
-    left: -9999px;
-    width: 100%;
-}
-
-a#menu-admin-bar-welcome + ul:hover ,
-a#menu-admin-bar-welcome:hover + ul {
-    left: -6px;
-    top: 100%;
-    padding: 12px 6px;
-}
-
-a#menu-admin-bar-welcome + ul li {
-    display: block;
-    text-align: left;
-    padding: 3px;
-    float: none;
-}
-
 h2.guest-user-widget-label {
     border-bottom: 1px solid rgba(0,0,0,.3);
     margin: -1rem -1rem 1rem;
