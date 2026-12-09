@@ -2,6 +2,11 @@
 
 class GuestUser_UserController extends Omeka_Controller_AbstractActionController
 {
+    /**
+     * @var Zend_Auth
+     */
+    protected $_auth;
+
     public function init()
     {
         $this->_helper->db->setDefaultModelName('User');
