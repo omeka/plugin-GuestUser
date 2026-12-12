@@ -167,8 +167,12 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
 
     public function filterAdminNavigationMain($navLinks)
     {
-        $navLinks['Guest User'] = array('label' => __("Guest Users"),
-                                        'uri' => url("guest-user/user/browse?role=guest"));
+        $navLinks['Guest User'] = [
+            'label' => __("Guest Users"),
+            'uri' => url("guest-user/user/browse"),
+            'resource' => 'GuestUser_User',
+            'privilege' => 'browse',
+        ];
         return $navLinks;
     }
 

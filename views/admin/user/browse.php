@@ -1,62 +1,49 @@
 <?php
 queue_css_file('guest-user');
-$pageTitle = __('Browse Guest Users') . ' ' . __('(%s total)', $total_results);
+
+$userSearchTypes = [
+    'name' => __('Name'),
+    'username' => __('Username'),
+    'email' => __('Email'),
+];
+$isFiltered = isset($_GET['search'], $_GET['search-type']);
+if ($isFiltered) {
+    $searchType = $_GET['search-type'];
+    $search = $_GET['search'];
+    $pageTitle = __('Browse Guest Users') . ' ' . __('(filtered results: %s total)', $total_results);
+} else {
+    $searchType = null;
+    $search = null;
+    $pageTitle = __('Browse Guest Users') . ' ' . __('(%s total)', $total_results);
+}
 echo head(array('title'=>$pageTitle, 'bodyclass'=>'users guest-user'));
 echo flash();
 ?>
 
-<?php if(isset($_GET['search'])):?>
+<?php if ($isFiltered && isset($userSearchTypes[$searchType])): ?>
 <div id='search-filters'>
     <ul>
         <li>
-        <?php switch($_GET['search-type']) {
-                        case "name":
-                            echo __("Name") . ': ';
-                        break;
-                        case "username":
-                            echo __("Username") . ': ';
-                        break;
-                        case "email":
-                            echo __("Email") . ': ';
-                        break;
-                    }
-        ?>
-        <?php echo html_escape($_GET['search']); ?>
+        <?php echo $userSearchTypes[$searchType] . ': ' . html_escape($search); ?>
         </li>
     </ul>
 </div>
 <?php endif; ?>
-
-
-<?php if(isset($_GET['role'])):?>
-<div id='search-filters'>
-    <ul>
-        <li>
-        <?php echo html_escape(__($_GET['role'])); ?>
-        </li>
-    </ul>
-
-</div>
-<?php endif; ?>
-
 
 <div class="browse-controls">
-    <form id='search-users' method='GET'>
-    <input type='text' name='search' aria-label="<?php echo __('Search users query'); ?>" />
-    <fieldset class="options">
-        <label><input type='radio' name='search-type' value='username' checked='checked' /><?php echo __('Usernames'); ?></label>
-        <label><input type='radio' name='search-type' value='name' /><?php echo __('Real names'); ?></label>
-        <label><input type='radio' name='search-type' value='email' /><?php echo __('Email addresses'); ?></label>
-    </fieldset>
-    <button type='submit'><?php echo __('Search users'); ?></button>
+    <form id='search-users' method='GET' role="group" aria-labelledby="search-users-button">
+        <label id="search-users-type">
+            <?php echo __('Search by'); ?>
+            <?php echo $this->formSelect('search-type', $searchType, [], $userSearchTypes); ?>
+        </label>
+        <?php echo $this->formText('search', $search, ['aria-label' => __('Query'), 'aria-describedby' => 'search-users-type', 'id' => null]); ?>
+        <button id="search-users-button" type="submit"><?php echo __('Search users'); ?></button>
+        <a class="red button" href="<?php echo url(['action' => 'browse']); ?>"><?php echo __('Reset'); ?></a>
     </form>
 
     <select class="quick-filter" name="quick-filter" aria-label="<?php echo __('Quick Filter'); ?>">
         <option value=""><?php echo __("Quick Filter"); ?></option>
         <option value="<?php echo url('guest-user/user/browse'); ?>"><?php echo __("View All"); ?></option>
-        <?php foreach(get_user_roles() as $value => $name): ?>
-        <option value="<?php echo url('guest-user/user/browse', array('role' => $value)); ?>"><?php echo __("%s", $name); ?></option>
-        <?php endforeach; ?>
         <option value="<?php echo url('guest-user/user/browse', array('active' => 'true')); ?>"><?php echo __("Active"); ?></option>
         <option value="<?php echo url('guest-user/user/browse', array('active' => 'false')); ?>"><?php echo __("Not Active"); ?></option>
     </select>

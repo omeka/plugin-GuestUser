@@ -13,6 +13,15 @@ class GuestUser_UserController extends Omeka_Controller_AbstractActionController
         $this->_auth = $this->getInvokeArg('bootstrap')->getResource('Auth');
     }
 
+    public function browseAction()
+    {
+        $this->setParam('role', 'guest');
+        if (isset($_GET['search'], $_GET['search-type']) && in_array($_GET['search-type'], ['name', 'username', 'email'])) {
+            $this->setParam($_GET['search-type'], $_GET['search']);
+        }
+        parent::browseAction();
+    }
+
     public function loginAction()
     {
         $session = new Zend_Session_Namespace;
