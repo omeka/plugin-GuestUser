@@ -42,7 +42,7 @@ class GuestUser_UserController extends Omeka_Controller_AbstractActionController
         $instantAccess = (get_option('guest_user_instant_access') == 1);
         $user = new User();
 
-        $form = $this->_getForm(array('user'=>$user));
+        $form = $this->_getForm(['user'=>$user]);
         $this->view->form = $form;
 
         if (!$this->getRequest()->isPost() || !$form->isValid($_POST)) {
@@ -104,19 +104,17 @@ class GuestUser_UserController extends Omeka_Controller_AbstractActionController
             $this->redirect('users/login');
         }
 
-        $form = $this->_getForm(array('user'=>$user));
+        $form = $this->_getForm(['user'=>$user]);
         // do not include captcha when updating account - no bot should be able to access this page anyway
         $form->removeElement('captcha');
         $form->getElement('new_password')->setLabel(__("New Password"));
         $form->getElement('new_password')->setRequired(false);
         $form->getElement('new_password_confirm')->setRequired(false);
-        $form->addElement('password', 'current_password',
-                        array(
-                                'label'         => __('Current Password'),
-                                'required'      => true,
-                                'class'         => 'textinput',
-                        )
-        );
+        $form->addElement('password', 'current_password', [
+            'label' => __('Current Password'),
+            'required' => true,
+            'class' => 'textinput',
+        ]);
 
         $oldPassword = $form->getElement('current_password');
         $oldPassword->setOrder(0);
@@ -149,7 +147,7 @@ class GuestUser_UserController extends Omeka_Controller_AbstractActionController
         if(!$user) {
             $this->redirect('users/login');
         }
-        $widgets = array();
+        $widgets = [];
         $widgets = apply_filters('guest_user_widgets', $widgets);
         $this->view->widgets = $widgets;
     }
@@ -164,7 +162,7 @@ class GuestUser_UserController extends Omeka_Controller_AbstractActionController
     {
         $db = get_db();
         $token = $this->getRequest()->getParam('token');
-        $records = $db->getTable('GuestUserToken')->findBy(array('token'=>$token));
+        $records = $db->getTable('GuestUserToken')->findBy(['token'=>$token]);
         $record = $records[0];
         if($record) {
             $record->confirmed = true;
@@ -189,63 +187,61 @@ class GuestUser_UserController extends Omeka_Controller_AbstractActionController
         $form = new Omeka_Form_User($options);
         //need to remove submit so I can add in new elements
         $form->removeElement('submit');
-        $form->addElement('password', 'new_password',
-            array(
-                    'label'         => __('Password'),
-                    'required'      => true,
-                    'class'         => 'textinput',
-                    'validators'    => array(
-                        array('validator' => 'NotEmpty', 'breakChainOnFailure' => true, 'options' =>
-                            array(
-                                'messages' => array(
-                                    'isEmpty' => __("New password must be entered.")
-                                )
-                            )
-                        ),
-                        array(
-                            'validator' => 'Confirmation',
-                            'options'   => array(
-                                'field'     => 'new_password_confirm',
-                                'messages'  => array(
-                                    Omeka_Validate_Confirmation::NOT_MATCH => __('New password must be typed correctly twice.')
-                                )
-                             )
-                        ),
-                        array(
-                            'validator' => 'StringLength',
-                            'options'   => array(
-                                'min' => User::PASSWORD_MIN_LENGTH,
-                                'messages' => array(
-                                    Zend_Validate_StringLength::TOO_SHORT => __("New password must be at least %min% characters long.")
-                                )
-                            )
-                        )
-                    )
-            )
-        );
-        $form->addElement('password', 'new_password_confirm',
-                        array(
-                                'label'         => __('Repeat New Password'),
-                                'required'      => true,
-                                'class'         => 'textinput',
-                                'errorMessages' => array(__('New password must be typed correctly twice.'))
-                        )
-        );
+        $form->addElement('password', 'new_password', [
+            'label'         => __('Password'),
+            'required'      => true,
+            'class'         => 'textinput',
+            'validators'    => [
+                [
+                    'validator' => 'NotEmpty',
+                    'breakChainOnFailure' => true,
+                    'options' => [
+                        'messages' => [
+                            'isEmpty' => __("New password must be entered.")
+                        ]
+                    ]
+                ],
+                [
+                    'validator' => 'Confirmation',
+                    'options'   => [
+                        'field'     => 'new_password_confirm',
+                        'messages'  => [
+                            Omeka_Validate_Confirmation::NOT_MATCH => __('New password must be typed correctly twice.')
+                        ]
+                     ]
+                ],
+                [
+                    'validator' => 'StringLength',
+                    'options'   => [
+                        'min' => User::PASSWORD_MIN_LENGTH,
+                        'messages' => [
+                            Zend_Validate_StringLength::TOO_SHORT => __("New password must be at least %min% characters long.")
+                        ]
+                    ]
+                ]
+            ]
+        ]);
+        $form->addElement('password', 'new_password_confirm', [
+            'label'         => __('Repeat New Password'),
+            'required'      => true,
+            'class'         => 'textinput',
+            'errorMessages' => [__('New password must be typed correctly twice.')]
+        ]);
         if(Omeka_Captcha::isConfigured() && (get_option('guest_user_recaptcha') == 1)) {
-            $form->addElement('captcha', 'captcha',  array(
+            $form->addElement('captcha', 'captcha',  [
                 'class' => 'hidden',
                 'style' => 'display: none;',
                 'label' => __("Please verify you're a human"),
                 'type' => 'hidden',
                 'captcha' => Omeka_Captcha::getCaptcha()
-            ));
+            ]);
         }
         if (current_user()) {
             $submitLabel = __('Update');
         } else {
             $submitLabel = get_option('guest_user_register_text') ? get_option('guest_user_register_text') : __('Register');
         }
-        $form->addElement('submit', 'submit', array('label' => $submitLabel));
+        $form->addElement('submit', 'submit', ['label' => $submitLabel]);
         return $form;
     }
 

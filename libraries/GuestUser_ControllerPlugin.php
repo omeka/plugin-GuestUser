@@ -24,7 +24,7 @@ class GuestUser_ControllerPlugin extends Zend_Controller_Plugin_Abstract
      * for a limited time. Warn them here if it's been more than 20 minutes
      * @param unknown_type $request
      */
-    
+
     protected function _warnUnconfirmedUsers($request)
     {
         $user = current_user();
@@ -32,7 +32,7 @@ class GuestUser_ControllerPlugin extends Zend_Controller_Plugin_Abstract
                 && $user && $user->role == 'guest'
                 && $request->getPathInfo() != '/guest-user/user/stale-token'
                 ) {
-                $tokens = get_db()->getTable('GuestUserToken')->findBy(array('user_id'=>$user->id));
+                $tokens = get_db()->getTable('GuestUserToken')->findBy(['user_id'=>$user->id]);
                 if(!empty($tokens)) {
                     $token = $tokens[0];
                     $tokenCreated = new DateTime($token->created);
@@ -40,9 +40,9 @@ class GuestUser_ControllerPlugin extends Zend_Controller_Plugin_Abstract
                     if(!$token->confirmed && $user->active && $diff > 1200) {
                         $this->_getRedirect()->gotoUrl(WEB_ROOT . '/guest-user/user/stale-token');
                     }
-                }            
+                }
         }
-        
+
     }
 
     protected function _getRedirect()

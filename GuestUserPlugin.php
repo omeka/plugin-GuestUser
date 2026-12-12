@@ -6,7 +6,7 @@ include(FORM_DIR . '/User.php');
 
 class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
 {
-    protected $_hooks = array(
+    protected $_hooks = [
         'install',
         'uninstall',
         'define_acl',
@@ -16,15 +16,14 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
         'before_save_user',
         'initialize',
         'users_browse_sql'
-    );
+    ];
 
-    protected $_filters = array(
+    protected $_filters = [
         'public_navigation_admin_bar',
         'public_show_admin_bar',
         'guest_user_widgets',
         'admin_navigation_main'
-    );
-
+    ];
 
     /**
      * Add the translations.
@@ -58,7 +57,7 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
         $db->query($sql);
 
         //if plugin was uninstalled/reinstalled, reactivate the guest users
-        $guestUsers = $this->_db->getTable('User')->findBy(array('role'=>'guest'));
+        $guestUsers = $this->_db->getTable('User')->findBy(['role'=>'guest']);
         //skip activation emails when reinstalling
         if(count($guestUsers) != 0) {
             set_option('guest_user_skip_activation_email', true);
@@ -77,7 +76,7 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
     public function hookUninstall($args)
     {
         //deactivate the guest users
-        $guestUsers = $this->_db->getTable('User')->findBy(array('role'=>'guest'));
+        $guestUsers = $this->_db->getTable('User')->findBy(['role'=>'guest']);
         foreach($guestUsers as $user) {
             $user->active = false;
             $user->save();
@@ -92,8 +91,8 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
         if (!$acl->has('GuestUser_User')) {
             $acl->addResource('GuestUser_User');
         }
-        $acl->allow(null, 'GuestUser_User', array('login', 'register', 'confirm', 'stale-token'));
-        $acl->allow(array('guest', 'researcher'), 'GuestUser_User', array('me', 'update-account'));
+        $acl->allow(null, 'GuestUser_User', ['login', 'register', 'confirm', 'stale-token']);
+        $acl->allow(['guest', 'researcher'], 'GuestUser_User', ['me', 'update-account']);
     }
 
     public function hookConfig($args)
@@ -139,7 +138,7 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
         $select = $args['select'];
         $params = $args['params'];
 
-        if(isset($params['sort_field']) && $params['sort_field'] == 'added') {
+        if (isset($params['sort_field']) && $params['sort_field'] == 'added') {
             $db = get_db();
             $sortDir = 'ASC';
             if (array_key_exists('sort_dir', $params)) {
@@ -154,8 +153,7 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
                 $dir = 'ASC';
             }
             $uaAlias = $db->getTable('UsersActivations')->getTableAlias();
-            $select->join(array($uaAlias => $db->UsersActivations),
-                            "$uaAlias.user_id = users.id", array());
+            $select->join([$uaAlias => $db->UsersActivations], "$uaAlias.user_id = users.id", []);
             $select->order("$uaAlias.added $dir");
         }
     }
@@ -180,40 +178,41 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
     {
         //Clobber the default admin link if user is guest
         $user = current_user();
-        if($user) {
-            if($user->role == 'guest') {
+        if ($user) {
+            if ($user->role == 'guest') {
                 unset($navLinks[1]);
             }
             $navLinks[0]['id'] = 'admin-bar-welcome';
-            $meLink = array('id'=>'guest-user-me',
-                    'uri'=>url('guest-user/user/me'),
-                    'label' => get_option('guest_user_dashboard_label'),
-            );
-            $filteredLinks = apply_filters('guest_user_links' , array('guest-user-me'=>$meLink) );
+            $meLink = [
+                'id' => 'guest-user-me',
+                'uri' => url('guest-user/user/me'),
+                'label' => get_option('guest_user_dashboard_label'),
+            ];
+            $filteredLinks = apply_filters('guest_user_links' , ['guest-user-me'=>$meLink] );
 
             array_splice($navLinks, 1, 0, $filteredLinks);
             return $navLinks;
         }
         $loginLabel = get_option('guest_user_login_text') ? get_option('guest_user_login_text') : __('Login');
         $registerLabel = get_option('guest_user_register_text') ? get_option('guest_user_register_text') : __('Register');
-        $navLinks = array(
-                'guest-user-login' => array(
-                    'id' => 'guest-user-login',
-                    'label' => $loginLabel,
-                    'uri' => url('guest-user/user/login')
-                ),
-                'guest-user-register' => array(
-                    'id' => 'guest-user-register',
-                    'label' => $registerLabel,
-                    'uri' => url('guest-user/user/register'),
-                    )
-                );
+        $navLinks = [
+            'guest-user-login' => [
+                'id' => 'guest-user-login',
+                'label' => $loginLabel,
+                'uri' => url('guest-user/user/login'),
+            ],
+            'guest-user-register' => [
+                'id' => 'guest-user-register',
+                'label' => $registerLabel,
+                'uri' => url('guest-user/user/register'),
+            ]
+        ];
         return $navLinks;
     }
 
     public function filterGuestUserWidgets($widgets)
     {
-        $widget = array('label'=> __('My Account'));
+        $widget = ['label'=> __('My Account')];
         $passwordUrl = url('guest-user/user/change-password');
         $accountUrl = url('guest-user/user/update-account');
         $html = "<ul>";
@@ -244,17 +243,15 @@ class GuestUserPlugin extends Omeka_Plugin_AbstractPlugin
         $mail->addHeader('X-Mailer', 'PHP/' . phpversion());
         $mail->send();
     }
-    
+
     public static function guestUserWidget($widget)
     {
-        if(is_array($widget)) {
-        $html = "<h2 class='guest-user-widget-label'>" . $widget['label'] . "</h2>";
-        $html .= $widget['content'];
-        return $html;
-    } else {
-        return $widget;
-    }
+        if (is_array($widget)) {
+            $html = "<h2 class='guest-user-widget-label'>" . $widget['label'] . "</h2>";
+            $html .= $widget['content'];
+            return $html;
+        } else {
+            return $widget;
+        }
     }
 }
-
-?>

@@ -16,7 +16,7 @@ if ($isFiltered) {
     $search = null;
     $pageTitle = __('Browse Guest Users') . ' ' . __('(%s total)', $total_results);
 }
-echo head(array('title'=>$pageTitle, 'bodyclass'=>'users guest-user'));
+echo head(['title'=>$pageTitle, 'bodyclass'=>'users guest-user']);
 echo flash();
 ?>
 
@@ -44,8 +44,8 @@ echo flash();
     <select class="quick-filter" name="quick-filter" aria-label="<?php echo __('Quick Filter'); ?>">
         <option value=""><?php echo __("Quick Filter"); ?></option>
         <option value="<?php echo url('guest-user/user/browse'); ?>"><?php echo __("View All"); ?></option>
-        <option value="<?php echo url('guest-user/user/browse', array('active' => 'true')); ?>"><?php echo __("Active"); ?></option>
-        <option value="<?php echo url('guest-user/user/browse', array('active' => 'false')); ?>"><?php echo __("Not Active"); ?></option>
+        <option value="<?php echo url('guest-user/user/browse', ['active' => 'true']); ?>"><?php echo __("Active"); ?></option>
+        <option value="<?php echo url('guest-user/user/browse', ['active' => 'false']); ?>"><?php echo __("Not Active"); ?></option>
     </select>
 </div>
 
@@ -54,15 +54,15 @@ echo flash();
     <table id="users">
         <thead>
             <tr>
-            <?php $sortLinks = array(
+            <?php $sortLinks = [
                     __('ID') => 'id',
                     __('Username') => 'username',
                     __('Real Name') => 'name',
                     __('Email') => 'email',
                     __('Role') => 'role',
-                    );
+                    ];
             ?>
-            <?php echo browse_sort_links($sortLinks,  array('link_tag' => 'th scope="col"', 'list_tag' => '')); ?>
+            <?php echo browse_sort_links($sortLinks,  ['link_tag' => 'th scope="col"', 'list_tag' => '']); ?>
             </tr>
         </thead>
         <tbody>
@@ -75,13 +75,13 @@ echo flash();
                 <?php echo html_escape($user->username); ?> <?php if(!$user->active): ?>(<?php echo __('inactive'); ?>)<?php endif; ?>
                 <ul class="action-links group">
                     <?php if (is_allowed($user, 'edit')): ?>
-                    <li><?php echo link_to($user, 'edit', __('Edit'), array('class'=>'edit')); ?></li>
+                    <li><?php echo link_to($user, 'edit', __('Edit'), ['class'=>'edit']); ?></li>
                     <?php endif; ?>
                     <?php if (is_allowed($user, 'delete')): ?>
-                    <li><?php echo link_to($user, 'delete-confirm', __('Delete'), array('class'=>'delete')); ?></li>
+                    <li><?php echo link_to($user, 'delete-confirm', __('Delete'), ['class'=>'delete']); ?></li>
                     <?php endif; ?>
                 </ul>
-                <?php fire_plugin_hook('admin_users_browse_each', array('user' => $user, 'view' => $this)); ?>
+                <?php fire_plugin_hook('admin_users_browse_each', ['user' => $user, 'view' => $this]); ?>
             </td>
                 <td><?php echo html_escape($user->name); ?></td>
                 <td><?php echo html_escape($user->email); ?></td>
@@ -92,7 +92,7 @@ echo flash();
     </table>
 </div>
 <?php echo pagination_links(); ?>
-<?php fire_plugin_hook('admin_users_browse', array('users' => $users, 'view' => $this)); ?>
+<?php fire_plugin_hook('admin_users_browse', ['users' => $users, 'view' => $this]); ?>
 <script type="text/javascript">
 jQuery(document).ready(function() {
     Omeka.quickFilter();
