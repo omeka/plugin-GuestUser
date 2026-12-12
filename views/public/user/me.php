@@ -3,7 +3,7 @@ $user = current_user();
 $pageTitle =  get_option('guest_user_dashboard_label');
 echo head(['title' => $pageTitle, 'bodyClass' => 'user-dashboard guest-user']);
 ?>
-<h1><?php echo $pageTitle; ?></h1>
+<h1><?php echo html_escape($pageTitle); ?></h1>
 
 <?php echo flash(); ?>
 
